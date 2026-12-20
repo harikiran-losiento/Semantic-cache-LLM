@@ -1,0 +1,10 @@
+{
+  "queries": 6,
+  "cache_hits": 4,
+  "hit_rate": 0.6667,
+  "decision_accuracy": 1.0,
+  "avg_cache_lookup_ms": 0.884,
+  "estimated_cost_saved_usd": 0.008,
+  "estimated_latency_saved_seconds": 4.8,
+  "assumptions": "$0.002 and 1.2s per avoided LLM call; demo-scale evaluation"
+}
