@@ -6,7 +6,7 @@ LLM apps get expensive when users ask the same question in different words. Inst
 
 ## ✨ Features
 - Semantic similarity search over cached Q&A
-- Negation guard: a negated question never returns the non-negated answer (TF-IDF alone scored "How should I **NOT** prepare DSA…?" as a 1.0 match)
+- Negation guard: a negated question never returns the non-negated answer (TF-IDF alone scored "How should I **NOT** prepare DSA…?" as a 1.0 match). The guard ranks all candidates above the threshold and skips ones that disagree on negation, so if both the positive and negated answers are cached, each query still gets its own
 - Configurable similarity threshold
 - Hit-rate, latency and cost-savings evaluation
 - Streamlit demo + CLI

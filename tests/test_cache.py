@@ -44,6 +44,24 @@ def test_two_negated_questions_can_match():
     assert result["answer"] == "Avoid cramming"
 
 
+def test_negation_guard_skips_to_agreeing_candidate():
+    # Regression: the guard used to check only the single closest
+    # question. With both a positive and a negated entry cached, a
+    # negated query can tie with (or rank the positive entry first), and
+    # the lookup returned a negation_mismatch miss even though the
+    # negated answer was in the cache above the threshold.
+    cache = SemanticCache(threshold=0.35)
+    cache.add("How should I prepare DSA for placements?", "DSA plan")
+    cache.add("How should I not prepare DSA?", "Avoid cramming DSA")
+    result = cache.get("How should I not prepare DSA for placements?")
+    assert result["hit"] is True
+    assert result["answer"] == "Avoid cramming DSA"
+    # The positive query still gets the positive answer, not the negated one.
+    result = cache.get("How should I prepare DSA for placements?")
+    assert result["hit"] is True
+    assert result["answer"] == "DSA plan"
+
+
 def test_has_negation_ignores_lookalike_words():
     assert has_negation("notebook") is False
     assert has_negation("I know this") is False

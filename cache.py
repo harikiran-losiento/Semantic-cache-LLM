@@ -99,21 +99,35 @@ class SemanticCache:
 
         query_vector = self.vectorizer.transform([question])
         scores = cosine_similarity(query_vector, self.matrix)[0]
-        best = int(scores.argmax())
+        # Rank every candidate, not just the argmax. The single closest
+        # question can disagree on negation while another cached question
+        # above the threshold agrees (e.g. both "How should I prepare DSA
+        # for placements?" and "How should I not prepare DSA?" are cached,
+        # and a negated query ties with the positive one). Checking only
+        # the argmax turned that into a false miss; the guard should skip
+        # disagreeing candidates, not veto the whole lookup.
+        ranked = sorted(range(len(scores)), key=lambda i: (-scores[i], i))
+        best = ranked[0]
         best_score = round(float(scores[best]), 4)
 
         if scores[best] < self.threshold:
             return {"hit": False, "best_similarity": best_score}
-        if has_negation(question) != has_negation(self.questions[best]):
-            return {
-                "hit": False,
-                "best_similarity": best_score,
-                "matched_question": self.questions[best],
-                "reason": "negation_mismatch",
-            }
+        query_negated = has_negation(question)
+        for i in ranked:
+            if scores[i] < self.threshold:
+                break
+            if has_negation(self.questions[i]) == query_negated:
+                return {
+                    "hit": True,
+                    "matched_question": self.questions[i],
+                    "answer": self.answers[i],
+                    "similarity": round(float(scores[i]), 4),
+                }
+        # Similar questions exist, but every one above the threshold
+        # disagrees on negation.
         return {
-            "hit": True,
+            "hit": False,
+            "best_similarity": best_score,
             "matched_question": self.questions[best],
-            "answer": self.answers[best],
-            "similarity": best_score,
+            "reason": "negation_mismatch",
         }
